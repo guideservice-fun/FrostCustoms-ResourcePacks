@@ -1,35 +1,63 @@
-# Frost Customs — Resource Packs
+# Frost Customs — RV-RCP Resource Packs
 
-This repository is the public distribution index for Frost Customs Minecraft resource packs.
+**RV-RCP** means **Respective Version Range Compatible Packs**.
 
-## Available baselines
+Each RV-RCP package targets one Minecraft Java client-version range and contains **three separate resource-pack ZIPs**, one for each Frost Customs collection:
 
-| Pack | Minecraft client baseline | `pack_format` | SHA-256 |
-|---|---:|---:|---|
-| Legacy | 1.20.4 | 22 | `7878aa23fbec25691bfb2417ef084dba0132d0b69c6cdfb80ec71ac06fd40ab1` |
-| Transition | 1.20.5 | 32 | `24ef4e1bf9f92deb90d5c185e4cc03b9c61fd8da99904f5da26b5d9b1874f203` |
-| Modern | 1.21.4 | 46 | `15a776cb2bc2a566c386ee28a3f3e593b8756db765430c178890d5362facd28b` |
+1. Dragon Mecha Overlord
+2. Dryadia Keeper of the Grove
+3. Optimus Awakens
 
-**Important:** These are baseline profiles, not a promise of compatibility with every patch release. Test against the exact Minecraft client version.
+The plugin must select a package using the connecting **client's protocol/version**, never merely the server version. It must deliver only the selected collection pack(s) configured by the server; the three collection ZIPs must not overwrite vanilla item textures globally.
 
-## Current content status
+## Planned package matrix
 
-- The source registry contains 73 item entries.
-- 61 non-armour items are marked model-backed.
-- 12 armour/equipment entries remain unresolved in the source profile; their model and material mappings must not be assumed complete.
-- No 26.3-compatible pack has been verified yet. The plugin's current Paper API target is newer than these pack baselines.
-- The current plugin build does not automatically deliver resource packs. Server-side distribution and client acceptance still need to be implemented and tested.
+The boundaries below are build targets. A range is publishable only after its pack metadata, model schema, item overrides and in-game rendering have been validated on representative clients.
 
-## Integrity
+| RV-RCP package | Intended Minecraft Java clients | Status |
+|---|---|---|
+| `RV-RCP-1.16.5` | 1.16.5 | Planned |
+| `RV-RCP-1.17.x` | 1.17.x | Planned |
+| `RV-RCP-1.18.x` | 1.18.x | Planned |
+| `RV-RCP-1.19.x` | 1.19.x | Planned; split internally if pack-format changes require it |
+| `RV-RCP-1.20.1-1.20.4` | 1.20.1–1.20.4 | Existing 1.20.4 baseline; needs range validation |
+| `RV-RCP-1.20.5-1.20.6` | 1.20.5–1.20.6 | Existing 1.20.5 baseline; needs range validation |
+| `RV-RCP-1.21.0-1.21.3` | 1.21.0–1.21.3 | Needs a dedicated client-compatible build and validation |
+| `RV-RCP-1.21.4+` | 1.21.4 and later releases | Existing 1.21.4 baseline is not assumed compatible with later releases; split by format/schema changes and validate each target |
 
-The SHA-256 values above identify the original pack ZIP files. Always verify a downloaded ZIP against its corresponding hash before deployment.
+If a Minecraft update changes resource-pack metadata, item-model definitions, predicates or other relevant formats, it must receive a separate RV-RCP package even if its version appears to fit a broader label. Do not claim compatibility by changing only `pack_format`.
 
-## Installation
+## Required files in every package
 
-1. Download the ZIP for the Minecraft **client** version you are testing.
-2. Keep the ZIP intact; do not extract it.
-3. Install it as a normal Minecraft resource pack, or configure a server resource-pack URL once the server distribution integration is ready.
+Each package will contain three independent ZIP files, named consistently:
 
-## Repository layout
+- `FrostCustoms-DragonMechaOverlord-<version-range>.zip`
+- `FrostCustoms-DryadiaKeeperOfTheGrove-<version-range>.zip`
+- `FrostCustoms-OptimusAwakens-<version-range>.zip`
 
-The versioned ZIP assets and `manifest.json` will be maintained here. Do not use a GitHub source-code archive as the in-game resource pack; use the individual pack ZIP asset.
+The ZIPs must remain separate so server owners can install or distribute only the collections they use. Each ZIP must contain only that collection's namespace assets and must not replace the vanilla appearance of ordinary items.
+
+## Item rendering requirements
+
+- Custom items use unique identifiers and custom model data/item-model definitions.
+- The custom model is applied only to Frost Customs items carrying the matching identity/data.
+- Ordinary vanilla items must retain their normal textures and models.
+- Tools and weapons use the intended netherite base-item family where appropriate.
+- Armour uses the intended netherite equipment base and must have its equipment textures/model definitions converted and validated; a registry entry alone is not proof of working armour rendering.
+
+## Existing baselines (not yet RV-RCP complete)
+
+The repository's original release contains three baseline archives:
+
+| Existing archive | Baseline | SHA-256 |
+|---|---:|---|
+| `FrostCustoms-Legacy-1.20.4.zip` | 1.20.4 | `7878aa23fbec25691bfb2417ef084dba0132d0b69c6cdfb80ec71ac06fd40ab1` |
+| `FrostCustoms-Transition-1.20.5.zip` | 1.20.5 | `24ef4e1bf9f92deb90d5c185e4cc03b9c61fd8da99904f5da26b5d9b1874f203` |
+| `FrostCustoms-Modern-1.21.4.zip` | 1.21.4 | `15a776cb2bc2a566c386ee28a3f3e593b8756db765430c178890d5362facd28b` |
+
+These are **not** the final three-collection-per-version RV-RCP deliverables. They contain 73 registry entries, of which 61 non-armour entries are marked model-backed and 12 armour/equipment entries remain unresolved. They have not been live-client validated.
+
+## Release policy
+
+Publish each RV-RCP package as three individual ZIP assets on a GitHub Release. Include a manifest containing the exact supported client versions, pack format, SHA-1 (for Minecraft delivery), SHA-256 (integrity), and validation status for every ZIP. Never publish an untested package as compatible.
+
