@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dragon_mecha_overlord:armor/dragon_mecha_overlord_armor_layer_1"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dragon_mecha_overlord:armor/dragon_mecha_overlord_armor_layer_2"
+      }
+    ]
+  }
+}
