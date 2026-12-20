@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "optimus_awakens:optimus_awakens/armors/optimus_awakens_armor_layer_1"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "optimus_awakens:optimus_awakens/armors/optimus_awakens_armor_layer_2"
+      }
+    ]
+  }
+}
