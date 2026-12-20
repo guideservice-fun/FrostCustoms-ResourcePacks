@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dryadia_keeper_of_the_grove:dryadia_keeper_of_the_grove/armors/dryadia_keeper_of_the_grove_armor_layer_1"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dryadia_keeper_of_the_grove:dryadia_keeper_of_the_grove/armors/dryadia_keeper_of_the_grove_armor_layer_2"
+      }
+    ]
+  }
+}
