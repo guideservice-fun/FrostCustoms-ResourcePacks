@@ -41,8 +41,9 @@ jobs:
           }, indent=2) + '\\n').encode()
           for root, _, names in os.walk('patches/equipment/assets'):
               for name in names:
-                  path = os.path.join(root, name).replace('\\\\', '/')
-                  with open(path, 'rb') as stream:
+                  source_path = os.path.join(root, name)
+                  path = os.path.relpath(source_path, 'patches/equipment').replace(os.sep, '/')
+                  with open(source_path, 'rb') as stream:
                       files[path] = stream.read()
           with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_STORED) as archive:
               for name in sorted(files):
