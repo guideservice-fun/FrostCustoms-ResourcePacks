@@ -1,0 +1,74 @@
+name: Build Minecraft 26.3 Resource Pack
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-26.3-pack.yml'
+      - 'patches/equipment/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download the published 1.21.4 baseline
+        run: |
+          curl -fL --retry 3 \
+            'https://github.com/guideservice-fun/FrostCustoms-ResourcePacks/releases/download/v1.0.0/08-Minecraft-1.21.4-plus.zip' \
+            -o baseline.zip
+      - name: Build and audit the 26.3 pack
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, zipfile
+          source = 'baseline.zip'
+          output = 'FrostCustoms-26.3-Three-Collections.zip'
+          with zipfile.ZipFile(source) as archive:
+              files = {name: archive.read(name) for name in archive.namelist() if not name.endswith('/')}
+          files['pack.mcmeta'] = (json.dumps({
+              'pack': {
+                  'description': 'Frost Customs - Minecraft Java 26.3 (resource pack format 97.1)',
+                  'min_format': [97, 1],
+                  'max_format': [97, 1]
+              }
+          }, indent=2) + '\\n').encode()
+          for root, _, names in os.walk('patches/equipment/assets'):
+              for name in names:
+                  path = os.path.join(root, name).replace('\\\\', '/')
+                  with open(path, 'rb') as stream:
+                      files[path] = stream.read()
+          with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_STORED) as archive:
+              for name in sorted(files):
+                  archive.writestr(name, files[name])
+          with zipfile.ZipFile(output) as archive:
+              names = set(archive.namelist())
+              item_defs = [n for n in names if '/items/' in n and n.endswith('.json')]
+              equipment = [n for n in names if '/equipment/' in n and n.endswith('.json')]
+              errors = []
+              for name in names:
+                  if name.endswith('.json'):
+                      try: json.loads(archive.read(name))
+                      except Exception as exc: errors.append(f'{name}: {exc}')
+              assert len(item_defs) == 73, f'Expected 73 item definitions, got {len(item_defs)}'
+              assert len(equipment) == 3, f'Expected 3 equipment definitions, got {len(equipment)}'
+              assert not errors, errors
+          data = open(output, 'rb').read()
+          print('SHA1=' + hashlib.sha1(data).hexdigest())
+          print('SHA256=' + hashlib.sha256(data).hexdigest())
+          print('SIZE=' + str(len(data)))
+          PY
+      - name: Publish v1.0.1 release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view v1.0.1 >/dev/null 2>&1; then
+            gh release create v1.0.1 --title 'Frost Customs Resource Packs v1.0.1' --notes 'Adds a dedicated Minecraft Java 26.3 pack (resource pack format 97.1) with all 73 item definitions and all three equipment asset definitions.'
+          fi
+          gh release upload v1.0.1 FrostCustoms-26.3-Three-Collections.zip --clobber
